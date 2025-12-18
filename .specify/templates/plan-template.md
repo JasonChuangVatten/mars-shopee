@@ -31,6 +31,32 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
+### I. Code Quality Standards
+- [ ] Code follows naming conventions and SOLID principles
+- [ ] Cyclomatic complexity within limits (<10 per function)
+- [ ] Documentation plan for public APIs defined
+
+### II. Testing Standards
+- [ ] Test strategy defined (unit, integration, E2E)
+- [ ] Test-first development approach planned
+- [ ] Minimum 80% coverage target for critical paths
+
+### III. User Experience Consistency
+- [ ] Design system compliance verified (if UI components)
+- [ ] WCAG 2.1 AA accessibility requirements addressed
+- [ ] Responsive design approach defined (if applicable)
+
+### IV. Performance Requirements
+- [ ] Performance benchmarks defined (API response times, query limits)
+- [ ] Monitoring and alerting strategy defined
+- [ ] Load testing plan for performance-critical features
+
+### V. Documentation & Localization Standards
+- [ ] All specifications written in Traditional Chinese (zh-TW)
+- [ ] All plans written in Traditional Chinese (zh-TW)
+- [ ] User-facing documentation uses Traditional Chinese (zh-TW)
+- [ ] Technical terminology consistency verified
+
 [Gates determined based on constitution file]
 
 ## Project Structure

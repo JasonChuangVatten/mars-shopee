@@ -2,6 +2,8 @@
 
 Auto-generated from all feature plans. Last updated: [DATE]
 
+**Language Requirement**: All generated guidelines MUST be in Traditional Chinese (zh-TW) per Constitution Principle V.
+
 ## Active Technologies
 
 [EXTRACTED FROM ALL PLAN.MD FILES]
