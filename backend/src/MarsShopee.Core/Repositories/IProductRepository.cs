@@ -1,6 +1,6 @@
 using MarsShopee.Core.Entities;
 
-namespace MarsShopee.Infrastructure.Repositories;
+namespace MarsShopee.Core.Repositories;
 
 public interface IProductRepository
 {
@@ -11,4 +11,5 @@ public interface IProductRepository
     Task<Product> AddAsync(Product product);
     Task<Product> UpdateAsync(Product product);
     Task DeleteAsync(int id);
+    Task DeleteAsync(Product product);
 }

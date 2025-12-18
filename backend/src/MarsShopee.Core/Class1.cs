@@ -1,4 +1,4 @@
-﻿namespace MarsShopee.Core;
+namespace MarsShopee.Core;
 
 public class Class1
 {

@@ -1,0 +1,267 @@
+@model MarsShopee.Web.Models.Products.ProductDetailViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Products">商品列表</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Product.Name</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-6">
+        <!-- 商品圖片 -->
+        <img src="@Model.Product.ImageUrl" class="img-fluid rounded" alt="@Model.Product.Name" style="width: 100%; max-height: 500px; object-fit: cover;">
+    </div>
+    <div class="col-md-6">
+        <!-- 商品基本資訊 -->
+        <h1 class="mb-3">@Model.Product.Name</h1>
+        
+        <div class="mb-4">
+            <h2 class="text-danger">NT$ @Model.Product.Price.ToString("N0")</h2>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">商品資訊</h5>
+                <table class="table table-sm">
+                    <tbody>
+                        <tr>
+                            <th style="width: 30%;">商品編號</th>
+                            <td>@Model.Product.Id</td>
+                        </tr>
+                        <tr>
+                            <th>庫存數量</th>
+                            <td>
+                                <span class="badge @(Model.Product.Stock > 0 ? "bg-success" : "bg-danger")">
+                                    @Model.Product.Stock
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>存放位置</th>
+                            <td>@Model.Product.StorageLocation</td>
+                        </tr>
+                        <tr>
+                            <th>上架時間</th>
+                            <td>@Model.Product.CreatedAt</td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(Model.Product.UpdatedAt))
+                        {
+                            <tr>
+                                <th>最後修改時間</th>
+                                <td>@Model.Product.UpdatedAt</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 售出記錄資訊 -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">售出記錄</h5>
+                @if (Model.Product.HasSoldRecord)
+                {
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <th style="width: 30%;">累計售出數量</th>
+                                <td><span class="badge bg-info">@Model.Product.SoldQuantity</span></td>
+                            </tr>
+                            <tr>
+                                <th>最後售出價格</th>
+                                <td class="text-primary fw-bold">NT$ @Model.Product.LastSoldPrice?.ToString("N0")</td>
+                            </tr>
+                            <tr>
+                                <th>最後售出時間</th>
+                                <td>@Model.Product.LastSoldAt</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">尚未售出</p>
+                }
+            </div>
+        </div>
+
+        <!-- 商品說明 -->
+        @if (!string.IsNullOrEmpty(Model.Product.Description))
+        {
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">商品說明</h5>
+                    <p class="card-text">@Model.Product.Description</p>
+                </div>
+            </div>
+        }
+
+        <!-- 操作按鈕 -->
+        <div class="d-grid gap-2">
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#recordSaleModal">
+                <i class="bi bi-cart-check"></i> 記錄售出
+            </button>
+            <a href="/products/edit/@Model.Product.Id" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> 編輯商品
+            </a>
+            <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                <i class="bi bi-trash"></i> 刪除商品
+            </button>
+            <a href="/Products" class="btn btn-secondary">返回商品列表</a>
+        </div>
+    </div>
+</div>
+
+<!-- 記錄售出模態對話框 -->
+<div class="modal fade" id="recordSaleModal" tabindex="-1" aria-labelledby="recordSaleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="recordSaleModalLabel">記錄售出 - @Model.Product.Name</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="recordSaleForm">
+                    <div class="mb-3">
+                        <label for="soldQuantity" class="form-label">售出數量 <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="soldQuantity" name="quantity" min="1" required>
+                        <div class="invalid-feedback">請輸入售出數量（必須為正整數）</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="soldPrice" class="form-label">售出價格 <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="soldPrice" name="soldPrice" min="0.01" step="0.01" required>
+                        <div class="invalid-feedback">請輸入售出價格（必須為正數）</div>
+                    </div>
+                    <div class="alert alert-info mb-0">
+                        <small>
+                            <strong>目前庫存：</strong>@Model.Product.Stock<br>
+                            <strong>累計售出：</strong>@(Model.Product.SoldQuantity ?? 0)
+                        </small>
+                    </div>
+                </form>
+                <div id="saleWarning" class="alert alert-warning mt-3" style="display: none;"></div>
+                <div id="saleError" class="alert alert-danger mt-3" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-success" id="submitSaleBtn">確認記錄</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // 刪除商品確認對話框
+        function confirmDelete() {
+            if (confirm('確定要刪除此商品嗎？此操作無法復原。')) {
+                deleteProduct();
+            }
+        }
+
+        async function deleteProduct() {
+            try {
+                const response = await fetch('/api/products/@Model.Product.Id', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    alert('商品刪除成功');
+                    window.location.href = '/Products';
+                } else {
+                    alert('商品刪除失敗：' + (result.message || '未知錯誤'));
+                }
+            } catch (error) {
+                alert('系統錯誤：' + error.message);
+            }
+        }
+
+        // 記錄售出功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('recordSaleForm');
+            const submitBtn = document.getElementById('submitSaleBtn');
+            const warningDiv = document.getElementById('saleWarning');
+            const errorDiv = document.getElementById('saleError');
+            const modal = new bootstrap.Modal(document.getElementById('recordSaleModal'));
+
+            submitBtn.addEventListener('click', async function() {
+                // 驗證表單
+                if (!form.checkValidity()) {
+                    form.classList.add('was-validated');
+                    return;
+                }
+
+                const quantity = parseInt(document.getElementById('soldQuantity').value);
+                const soldPrice = parseFloat(document.getElementById('soldPrice').value);
+
+                // 隱藏之前的警告/錯誤訊息
+                warningDiv.style.display = 'none';
+                errorDiv.style.display = 'none';
+
+                try {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = '處理中...';
+
+                    const response = await fetch('/api/products/@Model.Product.Id/sales', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            quantity: quantity,
+                            soldPrice: soldPrice
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        // 顯示警告訊息（如果有）
+                        if (result.warning) {
+                            warningDiv.textContent = result.warning;
+                            warningDiv.style.display = 'block';
+                            
+                            // 3秒後自動關閉並重新整理頁面
+                            setTimeout(() => {
+                                modal.hide();
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            // 成功且無警告，直接重新整理頁面
+                            modal.hide();
+                            location.reload();
+                        }
+                    } else {
+                        // 顯示錯誤訊息
+                        errorDiv.textContent = result.message || '記錄售出失敗';
+                        errorDiv.style.display = 'block';
+                    }
+                } catch (error) {
+                    errorDiv.textContent = '系統錯誤：' + error.message;
+                    errorDiv.style.display = 'block';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '確認記錄';
+                }
+            });
+
+            // 重置表單當模態框關閉時
+            document.getElementById('recordSaleModal').addEventListener('hidden.bs.modal', function() {
+                form.reset();
+                form.classList.remove('was-validated');
+                warningDiv.style.display = 'none';
+                errorDiv.style.display = 'none';
+            });
+        });
+    </script>
+}

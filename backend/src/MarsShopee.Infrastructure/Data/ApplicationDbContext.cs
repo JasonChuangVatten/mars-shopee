@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using MarsShopee.Core.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace MarsShopee.Infrastructure.Data;
 
@@ -38,12 +38,13 @@ public class ApplicationDbContext : DbContext
                 .HasDefaultValueSql("GETUTCDATE()");
 
             // Seed data: mars 帳號
+            // 使用固定的密碼雜湊和時間戳，避免每次產生新的 migration
             entity.HasData(new User
             {
                 Id = 1,
                 Username = "mars",
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword("!QAZ2wsx"),
-                CreatedAt = DateTime.UtcNow
+                PasswordHash = "$2a$11$J6Sfa89sIJSJO9qf4fORzOIuR1oqCZIjESE9AVEruMPx6JaEkFmyS", // !QAZ2wsx
+                CreatedAt = new DateTime(2025, 12, 18, 8, 0, 0, DateTimeKind.Utc)
             });
         });
 

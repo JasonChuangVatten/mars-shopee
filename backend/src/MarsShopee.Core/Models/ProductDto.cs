@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+
 namespace MarsShopee.Core.Models;
 
 public class ProductDto
@@ -24,4 +26,5 @@ public class ProductRequest
     public int Stock { get; set; }
     public decimal Price { get; set; }
     public string? StorageLocation { get; set; }
+    public IFormFile? Image { get; set; }
 }

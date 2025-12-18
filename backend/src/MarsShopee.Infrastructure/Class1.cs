@@ -1,4 +1,4 @@
-﻿namespace MarsShopee.Infrastructure;
+namespace MarsShopee.Infrastructure;
 
 public class Class1
 {

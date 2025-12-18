@@ -1,4 +1,4 @@
-﻿namespace MarsShopee.Tests.Integration;
+namespace MarsShopee.Tests.Integration;
 
 public class UnitTest1
 {

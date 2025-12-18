@@ -1,6 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using MarsShopee.Core.Entities;
+using MarsShopee.Core.Repositories;
 using MarsShopee.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace MarsShopee.Infrastructure.Repositories;
 
@@ -73,5 +74,11 @@ public class ProductRepository : IProductRepository
             _context.Products.Remove(product);
             await _context.SaveChangesAsync();
         }
+    }
+
+    public async Task DeleteAsync(Product product)
+    {
+        _context.Products.Remove(product);
+        await _context.SaveChangesAsync();
     }
 }
