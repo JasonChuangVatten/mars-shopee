@@ -80,6 +80,8 @@ public class CaptchaService
         // Bypass validation in test mode with code "000000"
         if (!_enableValidation && inputCode == "000000")
         {
+            // Reset attempts on successful validation (even in test mode)
+            session.Remove(AttemptsKey);
             return true;
         }
 

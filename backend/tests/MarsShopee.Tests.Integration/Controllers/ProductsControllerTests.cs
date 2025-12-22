@@ -758,9 +758,13 @@ public class ProductsControllerTests : IClassFixture<CustomWebApplicationFactory
         // Act
         var response = await _client.PostAsJsonAsync("/api/products/1/sales", saleRequest);
 
-        // Assert
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains("/Auth/Login", response.Headers.Location?.ToString());
+        // Assert - API endpoints should return 401 Unauthorized
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        
+        var result = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+        Assert.NotNull(result);
+        Assert.False(result.Success);
+        Assert.Contains("未登入", result.Message);
     }
 
     [Fact]
@@ -769,9 +773,13 @@ public class ProductsControllerTests : IClassFixture<CustomWebApplicationFactory
         // Act
         var response = await _client.GetAsync("/api/products");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains("/Auth/Login", response.Headers.Location?.ToString());
+        // Assert - API endpoints should return 401 Unauthorized, not redirect
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        
+        var result = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+        Assert.NotNull(result);
+        Assert.False(result.Success);
+        Assert.Contains("未登入", result.Message);
     }
 
     [Fact]
@@ -876,9 +884,13 @@ public class ProductsControllerTests : IClassFixture<CustomWebApplicationFactory
         // Act
         var response = await _client.GetAsync("/api/products/1");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains("/Auth/Login", response.Headers.Location?.ToString());
+        // Assert - API endpoints should return 401 Unauthorized
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        
+        var result = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+        Assert.NotNull(result);
+        Assert.False(result.Success);
+        Assert.Contains("未登入", result.Message);
     }
 
     [Fact]
@@ -996,9 +1008,13 @@ public class ProductsControllerTests : IClassFixture<CustomWebApplicationFactory
         // Act
         var response = await _client.DeleteAsync("/api/products/1");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains("/Auth/Login", response.Headers.Location?.ToString());
+        // Assert - API endpoints should return 401 Unauthorized
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        
+        var result = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+        Assert.NotNull(result);
+        Assert.False(result.Success);
+        Assert.Contains("未登入", result.Message);
     }
 
     [Fact]

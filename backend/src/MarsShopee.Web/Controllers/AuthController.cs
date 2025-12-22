@@ -99,6 +99,8 @@ public class AuthController : ControllerBase
                 });
             }
 
+            // Login successful - reset captcha attempts
+            _captchaService.ResetCaptcha(HttpContext.Session);
             _authService.CreateSession(HttpContext.Session, request.Username, 1);
 
             return Ok(new ApiResponse<LoginResponse>
