@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using SixLabors.Fonts;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Drawing.Processing;
@@ -13,6 +14,12 @@ public class CaptchaService
     private const int Height = 80;
     private const string SessionKey = "CaptchaCode";
     private const string AttemptsKey = "CaptchaAttempts";
+    private readonly bool _enableValidation;
+
+    public CaptchaService(IConfiguration configuration)
+    {
+        _enableValidation = configuration.GetValue<bool>("Captcha:EnableValidation", true);
+    }
 
     public (string Code, byte[] ImageBytes) GenerateCaptcha()
     {
@@ -70,6 +77,12 @@ public class CaptchaService
 
     public bool ValidateCaptcha(ISession session, string inputCode)
     {
+        // Bypass validation in test mode with code "000000"
+        if (!_enableValidation && inputCode == "000000")
+        {
+            return true;
+        }
+
         var storedCode = session.GetString(SessionKey);
         var attempts = session.GetInt32(AttemptsKey) ?? 0;
 

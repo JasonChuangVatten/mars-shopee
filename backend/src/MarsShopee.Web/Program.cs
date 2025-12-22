@@ -43,19 +43,30 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Database Context
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        sqlOptions => sqlOptions.EnableRetryOnFailure()));
-
-// Distributed SQL Server Cache for Session
-builder.Services.AddDistributedSqlServerCache(options =>
+// Database Context - Skip in Testing environment (handled by test factory)
+if (!builder.Environment.IsEnvironment("Testing"))
 {
-    options.ConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    options.SchemaName = "dbo";
-    options.TableName = "SessionCache";
-});
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseSqlServer(
+            builder.Configuration.GetConnectionString("DefaultConnection"),
+            sqlOptions => sqlOptions.EnableRetryOnFailure()));
+}
+
+// Distributed SQL Server Cache for Session - Skip in Testing environment
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddDistributedSqlServerCache(options =>
+    {
+        options.ConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+        options.SchemaName = "dbo";
+        options.TableName = "SessionCache";
+    });
+}
+else
+{
+    // Use in-memory cache for testing
+    builder.Services.AddDistributedMemoryCache();
+}
 
 // Session configuration
 builder.Services.AddSession(options =>

@@ -8,12 +8,12 @@ using Xunit;
 
 namespace MarsShopee.Tests.Integration.Controllers;
 
-public class ProductsControllerTests : IClassFixture<WebApplicationFactory<Program>>
+public class ProductsControllerTests : IClassFixture<CustomWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly CustomWebApplicationFactory _factory;
     private readonly HttpClient _client;
 
-    public ProductsControllerTests(WebApplicationFactory<Program> factory)
+    public ProductsControllerTests(CustomWebApplicationFactory factory)
     {
         _factory = factory;
         _client = _factory.CreateClient();

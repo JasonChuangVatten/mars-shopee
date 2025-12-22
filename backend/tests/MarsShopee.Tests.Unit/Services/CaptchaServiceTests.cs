@@ -1,5 +1,7 @@
 using MarsShopee.Core.Services;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Moq;
 using Xunit;
 
 namespace MarsShopee.Tests.Unit.Services;
@@ -7,10 +9,14 @@ namespace MarsShopee.Tests.Unit.Services;
 public class CaptchaServiceTests
 {
     private readonly CaptchaService _captchaService;
+    private readonly Mock<IConfiguration> _mockConfiguration;
 
     public CaptchaServiceTests()
     {
-        _captchaService = new CaptchaService();
+        _mockConfiguration = new Mock<IConfiguration>();
+        _mockConfiguration.Setup(c => c.GetValue<bool>("Captcha:EnableValidation", true))
+            .Returns(true);
+        _captchaService = new CaptchaService(_mockConfiguration.Object);
     }
 
     [Fact]
