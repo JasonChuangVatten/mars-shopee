@@ -1,4 +1,5 @@
 using MarsShopee.Web.Models.Auth;
+using MarsShopee.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MarsShopee.Web.Controllers;
@@ -6,10 +7,14 @@ namespace MarsShopee.Web.Controllers;
 public class AuthController : Controller
 {
     private readonly ILogger<AuthController> _logger;
+    private readonly AuthService _authService;
 
-    public AuthController(ILogger<AuthController> logger)
+    public AuthController(
+        ILogger<AuthController> logger,
+        AuthService authService)
     {
         _logger = logger;
+        _authService = authService;
     }
 
     [HttpGet]
@@ -26,5 +31,25 @@ public class AuthController : Controller
         }
 
         return View(new LoginViewModel());
+    }
+
+    [HttpPost]
+    [Route("/Auth/Logout")]
+    public IActionResult Logout()
+    {
+        try
+        {
+            _authService.ClearSession(HttpContext.Session);
+            _logger.LogInformation("User logged out successfully");
+            
+            // 登出後重定向到登入頁面
+            return RedirectToAction("Login", "Auth");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Logout failed");
+            TempData["Error"] = "登出失敗，請重試";
+            return RedirectToAction("Index", "Products");
+        }
     }
 }
