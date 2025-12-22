@@ -665,6 +665,7 @@ public class ProductServiceTests
         Assert.True(result.Success);
         Assert.NotNull(result.Product);
         Assert.Equal(10, result.Product.SoldQuantity);
+        Assert.Equal(40, result.Product.Stock); // 50 - 10 = 40
         Assert.Equal(89.99m, result.Product.LastSoldPrice);
         Assert.NotNull(result.Product.LastSoldAt);
         Assert.Null(result.Warning);
@@ -702,6 +703,7 @@ public class ProductServiceTests
         Assert.True(result.Success);
         Assert.NotNull(result.Product);
         Assert.Equal(25, result.Product.SoldQuantity); // 15 + 10 = 25
+        Assert.Equal(40, result.Product.Stock); // 50 - 10 = 40
         Assert.Equal(89.99m, result.Product.LastSoldPrice); // 更新為新價格
         Assert.NotNull(result.Product.LastSoldAt);
         Assert.Null(result.Warning);
@@ -739,6 +741,7 @@ public class ProductServiceTests
         Assert.True(result.Success);
         Assert.NotNull(result.Product);
         Assert.Equal(30, result.Product.SoldQuantity); // 10 + 20 = 30
+        Assert.Equal(0, result.Product.Stock); // 5 - 20 = -15 → 0 (不允許負數)
         Assert.NotNull(result.Warning);
         Assert.Contains("警告", result.Warning);
         Assert.Contains("超過目前庫存數量", result.Warning);

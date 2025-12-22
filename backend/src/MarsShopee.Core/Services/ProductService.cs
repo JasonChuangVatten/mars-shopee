@@ -205,6 +205,15 @@ public class ProductService
                 warning = $"警告：售出數量 ({soldQuantity}) 超過目前庫存數量 ({product.Stock})";
             }
 
+            // 扣減庫存
+            product.Stock -= soldQuantity;
+            
+            // 確保庫存不會變成負數
+            if (product.Stock < 0)
+            {
+                product.Stock = 0;
+            }
+
             // 累加售出數量
             product.SoldQuantity = (product.SoldQuantity ?? 0) + soldQuantity;
 
