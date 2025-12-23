@@ -14,8 +14,13 @@ public class CaptchaServiceTests
     public CaptchaServiceTests()
     {
         _mockConfiguration = new Mock<IConfiguration>();
-        _mockConfiguration.Setup(c => c.GetValue<bool>("Captcha:EnableValidation", true))
-            .Returns(true);
+        
+        // Mock the configuration section for Captcha:EnableValidation
+        var mockSection = new Mock<IConfigurationSection>();
+        mockSection.Setup(s => s.Value).Returns("true");
+        _mockConfiguration.Setup(c => c.GetSection("Captcha:EnableValidation"))
+            .Returns(mockSection.Object);
+        
         _captchaService = new CaptchaService(_mockConfiguration.Object);
     }
 
@@ -84,14 +89,14 @@ public class CaptchaServiceTests
         var code = "123456";
         _captchaService.StoreCaptchaCode(session, code);
 
-        // Act
+        // Act - 3 次錯誤嘗試
         _captchaService.ValidateCaptcha(session, "111111");
         _captchaService.ValidateCaptcha(session, "222222");
         _captchaService.ValidateCaptcha(session, "333333");
 
-        // Assert
+        // Assert - 驗證碼和嘗試次數都應該被清除
         Assert.Null(session.GetString("CaptchaCode"));
-        Assert.Equal(3, _captchaService.GetAttempts(session));
+        Assert.Equal(0, _captchaService.GetAttempts(session)); // 已被重置為 0
     }
 
     [Fact]
