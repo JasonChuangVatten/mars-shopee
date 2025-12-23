@@ -82,6 +82,7 @@ public class CaptchaService
         {
             // Reset attempts on successful validation (even in test mode)
             session.Remove(AttemptsKey);
+            session.Remove(SessionKey);
             return true;
         }
 

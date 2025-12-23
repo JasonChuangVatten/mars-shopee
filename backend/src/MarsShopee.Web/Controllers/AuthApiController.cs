@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MarsShopee.Web.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/auth")]
 public class AuthApiController : ControllerBase
 {
     private readonly AuthService _authService;

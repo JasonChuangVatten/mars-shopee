@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MarsShopee.Web.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/products")]
 [RequireSession]
 public class ProductsApiController : ControllerBase
 {

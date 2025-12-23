@@ -2,9 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using MarsShopee.Infrastructure.Data;
 using MarsShopee.Web.Models;
 using MarsShopee.Web.Models.Auth;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace MarsShopee.Tests.Integration.Controllers;
@@ -56,17 +59,23 @@ public class AuthControllerTests : IClassFixture<CustomWebApplicationFactory>
     public async Task Login_WithInvalidCaptcha_ShouldReturnBadRequest()
     {
         // Arrange
-        await _client.GetAsync("/api/auth/captcha");
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            HandleCookies = true
+        });
+        
+        await client.GetAsync("/api/auth/captcha");
 
         var request = new LoginRequest
         {
             Username = "mars",
             Password = "!QAZ2wsx",
-            CaptchaCode = "000000"
+            CaptchaCode = "999999" // Invalid captcha code (not the test bypass code)
         };
 
         // Act
-        var response = await _client.PostAsJsonAsync("/api/auth/login", request);
+        var response = await client.PostAsJsonAsync("/api/auth/login", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

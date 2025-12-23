@@ -12,6 +12,8 @@ namespace MarsShopee.Tests.Integration;
 
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
+    private static readonly string TestDatabaseName = "MarsShopeeTestDb_" + Guid.NewGuid().ToString();
+    
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureAppConfiguration((context, config) =>
@@ -33,7 +35,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             // Add DbContext using in-memory database for testing
             services.AddDbContext<ApplicationDbContext>(options =>
             {
-                options.UseInMemoryDatabase("MarsShopeeTestDb_" + Guid.NewGuid().ToString());
+                options.UseInMemoryDatabase(TestDatabaseName);
                 options.EnableSensitiveDataLogging();
             }, ServiceLifetime.Scoped);
 
