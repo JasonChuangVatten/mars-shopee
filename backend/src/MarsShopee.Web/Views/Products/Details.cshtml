@@ -166,7 +166,7 @@
 
         async function deleteProduct() {
             try {
-                const response = await fetch('/api/productsapi/@Model.Product.Id', {
+                const response = await fetch('/api/products/@Model.Product.Id', {
                     method: 'DELETE',
                     headers: {
                         'Content-Type': 'application/json',
@@ -212,7 +212,7 @@
                     submitBtn.disabled = true;
                     submitBtn.textContent = '處理中...';
 
-                    const response = await fetch('/api/productsapi/@Model.Product.Id/sales', {
+                    const response = await fetch('/api/products/@Model.Product.Id/sales', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',

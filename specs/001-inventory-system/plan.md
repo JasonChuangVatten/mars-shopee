@@ -289,6 +289,38 @@ wwwroot/                              # 靜態檔案與上傳圖片
 
 ---
 
+## Implementation Status Updates
+
+### 2025-12-23: P0 修正整合測試登入問題 ✅
+
+**問題**: 整合測試 AuthControllerTests 失敗
+
+**根本原因**:
+1. **API 路由配置錯誤**: 使用 `[Route("api/[controller]")]` 導致路由變成 `/api/authapi` 和 `/api/productsapi`
+2. **測試數據庫隔離問題**: 每個請求使用不同的內存數據庫實例
+3. **驗證碼測試邏輯錯誤**: 測試使用了測試繞過碼但期望失敗
+
+**解決方案**:
+1. ✅ 修正 API 路由配置，使用明確的路由屬性：
+   - `AuthApiController`: `[Route("api/auth")]`
+   - `ProductsApiController`: `[Route("api/products")]`
+2. ✅ 修正 CustomWebApplicationFactory 使用共享的數據庫名稱
+3. ✅ 修正驗證碼測試邏輯，使用正確的無效驗證碼
+4. ✅ 改進 CaptchaService 在測試模式下的 Session 清理
+
+**測試結果**: 
+- ✅ AuthControllerTests: 7/7 通過
+- ✅ 所有登入相關測試正常運行
+
+**影響範圍**:
+- API 路徑恢復為標準 RESTful 格式：`/api/auth/*` 和 `/api/products/*`
+- 前端無需修改（之前在 api-path-audit.md 中的修改需要回退）
+- API 文件已更新反映正確路由
+
+**提交**: `3274d73 - fix(tests): P0 - 修正整合測試登入問題`
+
+---
+
 ## Reference Documents
 
 | 文件 | 路徑 | 說明 |
@@ -301,9 +333,11 @@ wwwroot/                              # 靜態檔案與上傳圖片
 | 快速開始 | [quickstart.md](./quickstart.md) | 開發環境設定指南 |
 | 憲法文件 | [.specify/memory/constitution.md](../../.specify/memory/constitution.md) | 專案開發原則與品質標準 |
 | Agent 指令 | [.github/agents/copilot-instructions.md](../../.github/agents/copilot-instructions.md) | GitHub Copilot 上下文設定 |
+| 路徑審計 | [api-path-audit.md](./api-path-audit.md) | API 路徑問題歷史記錄（已過時，參考用） |
 
 ---
 
 **Plan Generation Completed**: 2025-12-18  
-**Status**: ✅ Ready for Phase 2 (Tasks Breakdown)  
+**Last Updated**: 2025-12-23  
+**Status**: ✅ Phase 3 實作中 - P0 登入測試問題已修正  
 **Branch**: `001-inventory-system`

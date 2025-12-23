@@ -1,10 +1,12 @@
 # API Contracts: 電商庫存系統
 
 **Feature**: 001-inventory-system  
-**Date**: 2025-12-18  
+**Date**: 2025-12-23 (Updated)  
 **Architecture**: RESTful API  
 **Format**: JSON  
 **Framework**: ASP.NET Core 9.0 Web API (傳統 Controllers)
+
+**最後更新**: 2025-12-23 - 修正 API 路由配置
 
 ---
 
@@ -15,6 +17,11 @@
 **Base URL**: `https://localhost:5001/api` (開發環境)
 
 **Authentication**: Session-based（登入後透過 Cookie 維持狀態）
+
+**重要變更**: 
+- 2025-12-23: 修正控制器路由配置，使用明確的 `[Route]` 屬性
+- API 路徑保持標準 RESTful 格式：`/api/auth/*` 和 `/api/products/*`
+- 不再依賴控制器名稱自動生成路由
 
 ---
 
