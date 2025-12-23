@@ -1,12 +1,28 @@
 /* Global Styles */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f9fa;
+    background-color: #e3f2fd; /* Light blue background for content pages */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Home Page (Login) Styles */
+.home-page-body {
+    background-color: #212529; /* Dark background */
+    background-image: url('/images/bg.png'); /* Background image */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #fff;
+}
+
+main {
+    flex: 1;
 }
 
 .footer {
-    position: absolute;
-    bottom: 0;
     width: 100%;
     white-space: nowrap;
     line-height: 60px;

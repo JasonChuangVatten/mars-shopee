@@ -545,6 +545,13 @@ Task: "建立 ProductCreateViewModel 於 backend/src/MarsShopee.Web/Models/Produ
 - Prevents negative stock (minimum 0)
 - Warning returned when quantity exceeds stock
 
+### UI Polish & Fixes (2025-12-23) ✅
+- **Sticky Footer Fix**: Resolved footer overlapping content on long pages using Flexbox layout
+- **Visual Style Update**:
+  - Implemented Dark Theme + Background Image for Login Page
+  - Implemented Light Blue Theme for internal content pages
+  - Added background image support
+
 ---
 
 **任務清單生成完成**: 2025-12-18  
