@@ -1,24 +1,41 @@
 using Microsoft.Playwright;
 using Xunit;
+using Xunit.Abstractions;
+using System.Text.RegularExpressions;
 
 namespace MarsShopee.Tests.E2E;
 
 public class ProductListFlowTests : IAsyncLifetime
 {
+    private readonly ITestOutputHelper _output;
     private IPlaywright _playwright = null!;
     private IBrowser _browser = null!;
     private IBrowserContext _context = null!;
     private IPage _page = null!;
+
+    public ProductListFlowTests(ITestOutputHelper output)
+    {
+        _output = output;
+    }
 
     public async Task InitializeAsync()
     {
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
         {
-            Headless = true
+            Headless = true,
+            Args = new[] { "--ignore-certificate-errors" }
         });
         _context = await _browser.NewContextAsync();
         _page = await _context.NewPageAsync();
+        
+        _page.Dialog += async (_, dialog) =>
+        {
+            _output.WriteLine($"Dialog message: {dialog.Message}");
+            await dialog.DismissAsync();
+        };
+        
+        _page.Console += (_, msg) => _output.WriteLine($"Browser Console: {msg.Text}");
     }
 
     public async Task DisposeAsync()
@@ -38,7 +55,7 @@ public class ProductListFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='CaptchaCode']", "000000");
         
         await _page.ClickAsync("button[type='submit']");
-        await _page.WaitForURLAsync("**/Products");
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
     }
 
     [Fact]
@@ -73,6 +90,46 @@ public class ProductListFlowTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ProductList_ShouldShowId_And_NoImage()
+    {
+        // Arrange
+        await LoginAsync();
+
+        // Create a product
+        await _page.GotoAsync("https://localhost:5001/Products/Create");
+        await _page.FillAsync("input[name='Name']", "ID Display Test");
+        await _page.FillAsync("input[name='Stock']", "10");
+        await _page.FillAsync("input[name='Price']", "100");
+        await _page.FillAsync("input[name='StorageLocation']", "ID-Test");
+
+        var testImagePath = Path.Combine(Path.GetTempPath(), "id-test.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        
+        await _page.ClickAsync("#submitBtn");
+        // Wait for navigation to product list (exact match to avoid matching /Products/Create)
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts$"));
+        
+        try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
+
+        // Act
+        // We are already on the page due to redirect, but reloading ensures fresh state
+        await _page.ReloadAsync();
+
+        // Assert
+        // 1. Check that image is NOT displayed in the card
+        var card = await _page.QuerySelectorAsync(".card:has-text('ID Display Test')");
+        Assert.NotNull(card);
+        
+        var image = await card.QuerySelectorAsync("img.card-img-top");
+        Assert.Null(image); // Should be null
+
+        // 2. Check that ID is displayed
+        var cardText = await card.InnerTextAsync();
+        Assert.Matches(@"商品編號:\s*\d+", cardText);
+    }
+
+    [Fact]
     public async Task ProductList_WithProducts_ShouldDisplay5x5Grid()
     {
         // Arrange
@@ -87,17 +144,14 @@ public class ProductListFlowTests : IAsyncLifetime
             await _page.FillAsync("input[name='Price']", "99.99");
             await _page.FillAsync("input[name='StorageLocation']", $"Grid-{i}");
 
-            var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-            if (fileInput != null)
-            {
-                var testImagePath = Path.Combine(Path.GetTempPath(), $"grid-test-{i}.jpg");
-                await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-                await fileInput.SetInputFilesAsync(testImagePath);
-                File.Delete(testImagePath);
-            }
-
-            await _page.ClickAsync("button[type='submit']");
-            await _page.WaitForURLAsync("**/Products/Details/*");
+            var testImagePath = Path.Combine(Path.GetTempPath(), $"grid-test-{i}.jpg");
+            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+            await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+            
+            await _page.ClickAsync("#submitBtn");
+            await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+            
+            try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
         }
 
         // Act
@@ -126,17 +180,14 @@ public class ProductListFlowTests : IAsyncLifetime
             await _page.FillAsync("input[name='Price']", "99.99");
             await _page.FillAsync("input[name='StorageLocation']", $"Page-{i}");
 
-            var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-            if (fileInput != null)
-            {
-                var testImagePath = Path.Combine(Path.GetTempPath(), $"page-test-{i}.jpg");
-                await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-                await fileInput.SetInputFilesAsync(testImagePath);
-                File.Delete(testImagePath);
-            }
-
-            await _page.ClickAsync("button[type='submit']");
-            await _page.WaitForURLAsync("**/Products/Details/*");
+            var testImagePath = Path.Combine(Path.GetTempPath(), $"page-test-{i}.jpg");
+            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+            await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+            
+            await _page.ClickAsync("#submitBtn");
+            await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+            
+            try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
         }
 
         // Act
@@ -168,17 +219,14 @@ public class ProductListFlowTests : IAsyncLifetime
             await _page.FillAsync("input[name='Price']", "99.99");
             await _page.FillAsync("input[name='StorageLocation']", $"Nav-{i}");
 
-            var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-            if (fileInput != null)
-            {
-                var testImagePath = Path.Combine(Path.GetTempPath(), $"nav-test-{i}.jpg");
-                await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-                await fileInput.SetInputFilesAsync(testImagePath);
-                File.Delete(testImagePath);
-            }
-
-            await _page.ClickAsync("button[type='submit']");
-            await _page.WaitForURLAsync("**/Products/Details/*");
+            var testImagePath = Path.Combine(Path.GetTempPath(), $"nav-test-{i}.jpg");
+            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+            await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+            
+            await _page.ClickAsync("#submitBtn");
+            await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+            
+            try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
         }
 
         await _page.GotoAsync("https://localhost:5001/Products");
@@ -208,16 +256,14 @@ public class ProductListFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='Price']", "99.99");
         await _page.FillAsync("input[name='StorageLocation']", "Search-1");
 
-        var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            var testImagePath = Path.Combine(Path.GetTempPath(), "search-apple.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
-        await _page.ClickAsync("button[type='submit']");
-        await _page.WaitForURLAsync("**/Products/Details/*");
+        var testImagePath = Path.Combine(Path.GetTempPath(), "search-apple.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        
+        await _page.ClickAsync("#submitBtn");
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+        
+        try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
 
         await _page.GotoAsync("https://localhost:5001/Products/Create");
         await _page.FillAsync("input[name='Name']", "Search Banana Product");
@@ -225,16 +271,14 @@ public class ProductListFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='Price']", "79.99");
         await _page.FillAsync("input[name='StorageLocation']", "Search-2");
 
-        fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            var testImagePath = Path.Combine(Path.GetTempPath(), "search-banana.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
-        await _page.ClickAsync("button[type='submit']");
-        await _page.WaitForURLAsync("**/Products/Details/*");
+        testImagePath = Path.Combine(Path.GetTempPath(), "search-banana.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        
+        await _page.ClickAsync("#submitBtn");
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+        
+        try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
 
         // Act
         await _page.GotoAsync("https://localhost:5001/Products");
@@ -281,21 +325,19 @@ public class ProductListFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='Price']", "149.99");
         await _page.FillAsync("input[name='StorageLocation']", "Click-Test-1");
 
-        var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            var testImagePath = Path.Combine(Path.GetTempPath(), "click-test.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
-        await _page.ClickAsync("button[type='submit']");
-        await _page.WaitForURLAsync("**/Products/Details/*");
+        var testImagePath = Path.Combine(Path.GetTempPath(), "click-test.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        
+        await _page.ClickAsync("#submitBtn");
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+        
+        try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
 
         // Act
         await _page.GotoAsync("https://localhost:5001/Products");
         
-        var productLink = await _page.QuerySelectorAsync("a:has-text('Click Test Product'), a.product-link");
+        var productLink = await _page.QuerySelectorAsync(".card:has-text('Click Test Product') >> a");
         if (productLink != null)
         {
             await productLink.ClickAsync();
@@ -323,18 +365,18 @@ public class ProductListFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='Price']", "199.99");
         await _page.FillAsync("input[name='StorageLocation']", "Complete-Test-1");
 
-        var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            var testImagePath = Path.Combine(Path.GetTempPath(), "complete-test.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
-        await _page.ClickAsync("button[type='submit']");
-        await _page.WaitForURLAsync("**/Products/Details/*");
+        var testImagePath = Path.Combine(Path.GetTempPath(), "complete-test.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        
+        await _page.ClickAsync("#submitBtn");
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+        
+        try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
 
-        // Act - Already on details page
+        // Act - Navigate to details page
+        await _page.ClickAsync(".card:has-text('Complete Details Test') >> a");
+        await _page.WaitForURLAsync("**/Products/Details/*");
 
         // Assert
         var name = await _page.TextContentAsync("h1, .product-name");
@@ -369,18 +411,19 @@ public class ProductListFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='Price']", "89.99");
         await _page.FillAsync("input[name='StorageLocation']", "Unsold-Test-1");
 
-        var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            var testImagePath = Path.Combine(Path.GetTempPath(), "unsold-test.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
-        await _page.ClickAsync("button[type='submit']");
-        await _page.WaitForURLAsync("**/Products/Details/*");
+        var testImagePath = Path.Combine(Path.GetTempPath(), "unsold-test.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        
+        await _page.ClickAsync("#submitBtn");
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+        
+        try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
 
         // Act & Assert
+        await _page.ClickAsync(".card:has-text('Unsold Product Test') >> a");
+        await _page.WaitForURLAsync("**/Products/Details/*");
+
         var unsoldMessage = await _page.QuerySelectorAsync(":text('尚未售出')");
         Assert.NotNull(unsoldMessage);
     }
@@ -398,15 +441,17 @@ public class ProductListFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='Price']", "99.99");
         await _page.FillAsync("input[name='StorageLocation']", "Sold-Test-1");
 
-        var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            var testImagePath = Path.Combine(Path.GetTempPath(), "sold-test.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
-        await _page.ClickAsync("button[type='submit']");
+        var testImagePath = Path.Combine(Path.GetTempPath(), "sold-test.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        
+        await _page.ClickAsync("#submitBtn");
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+        
+        try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
+
+        // Navigate to details
+        await _page.ClickAsync(".card:has-text('Sold Product Test') >> a");
         await _page.WaitForURLAsync("**/Products/Details/*");
 
         // Record a sale
@@ -415,19 +460,27 @@ public class ProductListFlowTests : IAsyncLifetime
         {
             await recordSaleButton.ClickAsync();
             await _page.FillAsync("input[name='quantity']", "10");
-            await _page.FillAsync("input[name='soldPrice']", "89.99");
-            await _page.ClickAsync("button[type='submit']:has-text('確認')");
-            await Task.Delay(1000);
+            await _page.FillAsync("input[name='soldPrice']", "90");
+            
+            // Wait for the API response and the subsequent reload
+            var responseTask = _page.WaitForResponseAsync(r => r.Url.Contains("/sales") && r.Status == 200);
+            var navigationTask = _page.WaitForNavigationAsync();
+            
+            await _page.ClickAsync("#submitSaleBtn");
+            
+            await responseTask;
+            await navigationTask;
+            
+            // Wait for the page to be ready
+            await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         }
 
-        // Act - Reload details page
-        await _page.ReloadAsync();
-
         // Assert
-        var soldQuantity = await _page.QuerySelectorAsync(":text('10')");
+        var soldQuantity = await _page.QuerySelectorAsync(".badge.bg-info");
         Assert.NotNull(soldQuantity);
+        Assert.Contains("10", await soldQuantity.InnerTextAsync());
 
-        var soldPrice = await _page.QuerySelectorAsync(":text('89.99')");
+        var soldPrice = await _page.QuerySelectorAsync(":text('90')");
         Assert.NotNull(soldPrice);
     }
 
@@ -455,15 +508,17 @@ public class ProductListFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='Price']", "69.99");
         await _page.FillAsync("input[name='StorageLocation']", "Edit-Nav-1");
 
-        var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            var testImagePath = Path.Combine(Path.GetTempPath(), "edit-nav-test.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
-        await _page.ClickAsync("button[type='submit']");
+        var testImagePath = Path.Combine(Path.GetTempPath(), "edit-nav-test.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        
+        await _page.ClickAsync("#submitBtn");
+        await _page.WaitForURLAsync(new Regex(".*/[Pp]roducts"));
+        
+        try { if (File.Exists(testImagePath)) File.Delete(testImagePath); } catch { }
+
+        // Navigate to details
+        await _page.ClickAsync(".card:has-text('Edit Nav Test') >> a");
         await _page.WaitForURLAsync("**/Products/Details/*");
 
         // Act
@@ -483,3 +538,4 @@ public class ProductListFlowTests : IAsyncLifetime
         Assert.Equal("Edit Nav Test", nameValue);
     }
 }
+

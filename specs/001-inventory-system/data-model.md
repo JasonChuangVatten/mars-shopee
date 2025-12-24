@@ -429,6 +429,16 @@ UPDATE STATISTICS [Users];
 
 ---
 
+## Terminology
+
+| Term | Definition |
+|------|------------|
+| **Session** | 應用層的使用者狀態管理機制，包含登入狀態與 Captcha 驗證資訊。 |
+| **SessionCache** | 基礎設施層的資料表（SQL Server），用於持久化儲存 Session 資料。 |
+| **Session 機制** | 包含應用層邏輯（Controller/Middleware）與基礎設施儲存（SessionCache）的完整解決方案。 |
+
+---
+
 ## Summary
 
 本資料模型涵蓋電商庫存系統的核心需求：

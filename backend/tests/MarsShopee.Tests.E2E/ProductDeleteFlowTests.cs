@@ -15,7 +15,8 @@ public class ProductDeleteFlowTests : IAsyncLifetime
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
         {
-            Headless = true
+            Headless = true,
+            Args = new[] { "--ignore-certificate-errors" }
         });
         _context = await _browser.NewContextAsync();
         _page = await _context.NewPageAsync();
@@ -52,15 +53,10 @@ public class ProductDeleteFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='StorageLocation']", "Test-Delete-1");
 
         // Upload a test image
-        var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            // Create a small test image
-            var testImagePath = Path.Combine(Path.GetTempPath(), "delete-test-image.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
+        var testImagePath = Path.Combine(Path.GetTempPath(), "delete-test-image.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        File.Delete(testImagePath);
 
         await _page.ClickAsync("button[type='submit']");
         await _page.WaitForURLAsync("**/Products/Details/*");
@@ -235,14 +231,10 @@ public class ProductDeleteFlowTests : IAsyncLifetime
         await _page.FillAsync("input[name='Price']", "149.99");
         await _page.FillAsync("input[name='StorageLocation']", "Test-Keep-1");
 
-        var fileInput = await _page.QuerySelectorAsync("input[type='file']");
-        if (fileInput != null)
-        {
-            var testImagePath = Path.Combine(Path.GetTempPath(), "keep-test-image.jpg");
-            await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10 });
-            await fileInput.SetInputFilesAsync(testImagePath);
-            File.Delete(testImagePath);
-        }
+        var testImagePath = Path.Combine(Path.GetTempPath(), "keep-test-image.jpg");
+        await File.WriteAllBytesAsync(testImagePath, new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10 });
+        await _page.SetInputFilesAsync("input[type='file']", testImagePath);
+        File.Delete(testImagePath);
 
         await _page.ClickAsync("button[type='submit']");
         await _page.WaitForURLAsync("**/Products/Details/*");

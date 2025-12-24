@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using MarsShopee.Core.Models;
 using MarsShopee.Web.Models;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -246,7 +247,9 @@ public class ProductsControllerTests : IClassFixture<CustomWebApplicationFactory
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var result = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var result = await response.Content.ReadFromJsonAsync<ApiResponse<object>>(options);
+        
         Assert.NotNull(result);
         Assert.False(result.Success);
         Assert.Contains("5MB", result.Message);

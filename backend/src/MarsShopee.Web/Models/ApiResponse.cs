@@ -8,7 +8,7 @@ public class ApiResponse<T>
     public string? Warning { get; set; }
     public Dictionary<string, string[]>? Errors { get; set; }
 
-    public static ApiResponse<T> SuccessResult(T data, string? message = null, string? warning = null)
+    public static ApiResponse<T> SuccessResult(T? data, string? message = null, string? warning = null)
     {
         return new ApiResponse<T>
         {

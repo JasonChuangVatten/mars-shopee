@@ -14,7 +14,8 @@ public class ProductCreateFlowTests : IAsyncLifetime
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new()
         {
-            Headless = true
+            Headless = true,
+            Args = new[] { "--ignore-certificate-errors" }
         });
     }
 
@@ -36,7 +37,7 @@ public class ProductCreateFlowTests : IAsyncLifetime
         // Login with valid credentials
         await page.FillAsync("input[name='Username']", "mars");
         await page.FillAsync("input[name='Password']", "!QAZ2wsx");
-        await page.FillAsync("input[name='CaptchaCode']", "123456");
+        await page.FillAsync("input[name='CaptchaCode']", "000000");
 
         await page.ClickAsync("button[type='submit']");
 
@@ -106,8 +107,11 @@ public class ProductCreateFlowTests : IAsyncLifetime
         // Assert - Validation errors should appear
         await Task.Delay(1000); // Wait for client-side validation
 
-        var hasValidationErrors = await page.Locator(".field-validation-error, .text-danger").IsVisibleAsync();
-        Assert.True(hasValidationErrors);
+        var hasNameError = await page.Locator("span[data-valmsg-for='Name']").IsVisibleAsync();
+        var hasPriceError = await page.Locator("span[data-valmsg-for='Price']").IsVisibleAsync();
+        var hasStockError = await page.Locator("span[data-valmsg-for='Stock']").IsVisibleAsync();
+        
+        Assert.True(hasNameError || hasPriceError || hasStockError, "Should show validation errors");
 
         // Should still be on the create page
         Assert.Contains("/Create", page.Url);
@@ -132,7 +136,7 @@ public class ProductCreateFlowTests : IAsyncLifetime
         // Assert - Should show validation error for image
         await Task.Delay(1000);
 
-        var hasImageError = await page.Locator("span[data-valmsg-for='Image'], .text-danger").IsVisibleAsync();
+        var hasImageError = await page.Locator("span[data-valmsg-for='Image']").IsVisibleAsync();
         Assert.True(hasImageError);
     }
 

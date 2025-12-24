@@ -12,7 +12,7 @@ namespace MarsShopee.Tests.Integration;
 
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
-    private static readonly string TestDatabaseName = "MarsShopeeTestDb_" + Guid.NewGuid().ToString();
+    private readonly string TestDatabaseName = "MarsShopeeTestDb_" + Guid.NewGuid().ToString();
     
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -43,6 +43,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.Configure<LoggerFilterOptions>(options =>
             {
                 options.MinLevel = LogLevel.Warning;
+            });
+
+            // Increase form limit for testing large file uploads
+            services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+            {
+                options.MultipartBodyLengthLimit = 10 * 1024 * 1024; // 10MB
             });
         });
 

@@ -63,7 +63,7 @@
                         </div>
 
                         <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary btn-lg">
+                            <button type="button" id="submitBtn" class="btn btn-primary btn-lg">
                                 <i class="bi bi-plus-circle"></i> 新增商品
                             </button>
                             <a href="/products" class="btn btn-secondary">
@@ -78,81 +78,104 @@
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    @* <partial name="_ValidationScriptsPartial" /> *@
     <script>
+        console.log('Create.cshtml script starting...');
+        
         // 圖片預覽功能
-        document.getElementById('imageInput').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                // 檢查檔案大小
-                if (file.size > 5 * 1024 * 1024) {
-                    alert('圖片檔案大小不可超過 5MB');
-                    e.target.value = '';
-                    document.getElementById('imagePreviewContainer').style.display = 'none';
-                    return;
-                }
+        const imageInput = document.getElementById('imageInput');
+        if (imageInput) {
+            imageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    // 檢查檔案大小
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('圖片檔案大小不可超過 5MB');
+                        e.target.value = '';
+                        document.getElementById('imagePreviewContainer').style.display = 'none';
+                        return;
+                    }
 
-                // 檢查檔案類型
-                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
-                if (!allowedTypes.includes(file.type)) {
-                    alert('僅支援 JPG、PNG、GIF 格式');
-                    e.target.value = '';
-                    document.getElementById('imagePreviewContainer').style.display = 'none';
-                    return;
-                }
+                    // 檢查檔案類型
+                    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                    if (!allowedTypes.includes(file.type)) {
+                        alert('僅支援 JPG、PNG、GIF 格式');
+                        e.target.value = '';
+                        document.getElementById('imagePreviewContainer').style.display = 'none';
+                        return;
+                    }
 
-                // 顯示預覽
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('imagePreview').src = e.target.result;
-                    document.getElementById('imagePreviewContainer').style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            } else {
-                document.getElementById('imagePreviewContainer').style.display = 'none';
-            }
-        });
+                    // 顯示預覽
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('imagePreview').src = e.target.result;
+                        document.getElementById('imagePreviewContainer').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    document.getElementById('imagePreviewContainer').style.display = 'none';
+                }
+            });
+        } else {
+            console.error('Image input not found!');
+        }
 
         // 表單提交處理
-        document.getElementById('createProductForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        const form = document.getElementById('createProductForm');
+        const submitBtn = document.getElementById('submitBtn');
 
-            if (!this.checkValidity()) {
-                e.stopPropagation();
-                this.classList.add('was-validated');
-                return;
-            }
-
-            const formData = new FormData(this);
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn.innerHTML;
+        if (form && submitBtn) {
+            console.log('Form and Submit Button (by ID) found, attaching click listener...');
             
-            try {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> 處理中...';
+            // Disable default submit to prevent double submission if both fire
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                console.log('Default submit prevented');
+            });
 
-                const response = await fetch('/api/products', {
-                    method: 'POST',
-                    body: formData
-                });
+            submitBtn.addEventListener('click', async function(e) {
+                console.log('Submit button clicked');
+                e.preventDefault(); // Prevent form submission
 
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('商品新增成功！');
-                    window.location.href = '/products';
-                } else {
-                    alert('商品新增失敗：' + (result.message || '未知錯誤'));
-                    if (result.errors && result.errors.length > 0) {
-                        alert('錯誤詳情：\n' + result.errors.join('\n'));
-                    }
+                if (!form.checkValidity()) {
+                    console.log('Form validation failed');
+                    form.classList.add('was-validated');
+                    return;
                 }
-            } catch (error) {
-                alert('發生錯誤：' + error.message);
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnText;
-            }
-        });
+                console.log('Form validation passed');
+
+                const formData = new FormData(form);
+                const originalBtnText = submitBtn.innerHTML;
+                
+                try {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> 處理中...';
+
+                    console.log('Sending fetch request...');
+                    const response = await fetch('/api/products', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    console.log('Fetch response received:', response.status);
+
+                    const result = await response.json();
+                    console.log('Fetch result:', result);
+
+                    if (result.success) {
+                        console.log('Redirecting to /products');
+                        window.location.href = '/products';
+                    } else {
+                        console.error('Product creation failed:', result.message);
+                    }
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                }
+            });
+        } else {
+            console.error('Form or Submit Button not found!');
+        }
     </script>
 }

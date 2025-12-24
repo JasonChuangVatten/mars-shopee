@@ -314,6 +314,16 @@
 
 ---
 
+## Phase 10: Documentation & Analysis (Post-Release)
+
+**目的**: 根據分析報告進行文件優化與術語統一
+
+- [x] T111 根據 analyze-01.md 建議，統一 Session 與 SessionCache 術語
+- [x] T112 在 data-model.md 中新增術語表（Glossary）
+- [x] T113 在 tasks.md 中記錄分析報告相關任務
+
+---
+
 ## Dependencies & Execution Order（依賴關係與執行順序）
 
 ### Phase Dependencies（階段依賴）

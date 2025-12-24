@@ -13,7 +13,8 @@ public class ResponsiveDesignTests : IAsyncLifetime
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new()
         {
-            Headless = true
+            Headless = true,
+            Args = new[] { "--ignore-certificate-errors" }
         });
     }
 
@@ -231,7 +232,7 @@ public class ResponsiveDesignTests : IAsyncLifetime
         
         // 取得驗證碼（實際場景中需要 OCR 或使用測試模式）
         // 這裡假設測試環境已設定 Captcha:EnableValidation = false
-        await page.FillAsync("input[name='CaptchaCode'], #CaptchaCode", "123456");
+        await page.FillAsync("input[name='CaptchaCode'], #CaptchaCode", "000000");
 
         await page.ClickAsync("button[type='submit']");
         

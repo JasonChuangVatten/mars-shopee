@@ -14,7 +14,8 @@ public class AuthFlowTests : IAsyncLifetime
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new()
         {
-            Headless = true
+            Headless = true,
+            Args = new[] { "--ignore-certificate-errors" }
         });
     }
 
@@ -41,7 +42,7 @@ public class AuthFlowTests : IAsyncLifetime
 
         // Note: In real E2E tests, you would need OCR or disable captcha validation
         // For now, we'll just fill a mock value
-        await page.FillAsync("input[name='CaptchaCode']", "123456");
+        await page.FillAsync("input[name='CaptchaCode']", "000000");
 
         await page.ClickAsync("button[type='submit']");
 

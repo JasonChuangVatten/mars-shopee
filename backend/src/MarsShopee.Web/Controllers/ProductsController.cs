@@ -87,7 +87,7 @@ public class ProductsController : Controller
             Description = product.Description,
             Stock = product.Stock,
             Price = product.Price,
-            StorageLocation = product.StorageLocation,
+            StorageLocation = product.StorageLocation ?? string.Empty,
             CurrentImagePath = product.ImagePath,
             HasSoldRecord = product.SoldQuantity.HasValue && product.SoldQuantity > 0
         };

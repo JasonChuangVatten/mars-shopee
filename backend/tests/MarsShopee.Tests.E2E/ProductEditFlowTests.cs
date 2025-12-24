@@ -14,7 +14,8 @@ public class ProductEditFlowTests : IAsyncLifetime
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new()
         {
-            Headless = true
+            Headless = true,
+            Args = new[] { "--ignore-certificate-errors" }
         });
     }
 
@@ -36,7 +37,7 @@ public class ProductEditFlowTests : IAsyncLifetime
         // Login with valid credentials
         await page.FillAsync("input[name='Username']", "mars");
         await page.FillAsync("input[name='Password']", "!QAZ2wsx");
-        await page.FillAsync("input[name='CaptchaCode']", "123456");
+        await page.FillAsync("input[name='CaptchaCode']", "000000");
 
         await page.ClickAsync("button[type='submit']");
 

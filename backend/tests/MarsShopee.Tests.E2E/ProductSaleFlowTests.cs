@@ -7,14 +7,15 @@ public class ProductSaleFlowTests : IAsyncLifetime
 {
     private IPlaywright? _playwright;
     private IBrowser? _browser;
-    private const string BaseUrl = "http://localhost:5000";
+    private const string BaseUrl = "https://localhost:5001";
 
     public async Task InitializeAsync()
     {
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new()
         {
-            Headless = true
+            Headless = true,
+            Args = new[] { "--ignore-certificate-errors" }
         });
     }
 
